@@ -159,7 +159,7 @@ function render(){
   if(active===a.dataset.tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
   a.href=a.dataset.tab==='today'&&qp.has('date')?'./':'#'+a.dataset.tab;
  }
- document.title=tab==='read'&&data.items[i]?data.items[i].title+' · 재성 Daily':'재성 Daily · '+data.date+(data.id.endsWith('-sample')?' 시범판':'');
+ document.title=tab==='read'&&data.items[i]?data.items[i].title+' · 재성 Daily · Share Journal':'재성 Daily · Share Journal · '+data.date+(data.id.endsWith('-sample')?' 시범판':'');
  root.innerHTML=tab==='read'?reader(i):tab==='politics'?listing(true):tab==='news'?listing(false):['search','archive','saved'].includes(tab)?archive(term,tab==='saved'):home();
  if(offline)for(const a of $$('a[href="./"]'))a.href='?';
  window.scrollTo(0,0);

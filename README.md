@@ -2,7 +2,9 @@
 
 <!-- daily:start -->
 
-**재성 Daily**　·　2026년 12월 23일　·　12월 22일 23:59 기준 · 시범판
+**재성 Daily · Share Journal**　·　2026년 12월 23일　·　12월 22일 23:59 기준 · 시범판
+
+[**신문 화면으로 보기**](https://jaesung-lee04.github.io/JaeSung-daily/)　·　[기사 검색](https://jaesung-lee04.github.io/JaeSung-daily/#search)　·　[날짜별 보관함](https://jaesung-lee04.github.io/JaeSung-daily/#archive)
 
 [한눈에](#한눈에)　·　[정치 쟁점](#정치-쟁점)　·　[분야별 뉴스](#분야별-뉴스)
 
