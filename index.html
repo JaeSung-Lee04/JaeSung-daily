@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="edition-series" content="jaeseong-daily-4d5fc8-v1">
-<meta name="theme-color" content="#ffffff">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#fffefa">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, noarchive">
 <meta name="description" content="오늘의 주요 뉴스와 정치 쟁점, 서로 다른 주장과 근거를 읽어 보세요.">
@@ -14,31 +15,30 @@
 <meta property="og:locale" content="ko_KR">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'self'; object-src 'none'">
 <title>재성 Daily · Share Journal</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 50'%3E%3Cpath d='M4 29a21 21 0 0 1 42 0' fill='%23de5629'/%3E%3Cpath d='M2 33h46m-40 6h34m-28 6h22' stroke='%23112828' stroke-width='3'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="./daily.css?v=2">
-<script defer src="./daily.js?v=2"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 50'%3E%3Cpath d='M4 29a21 21 0 0 1 42 0' fill='%23de5629'/%3E%3Cpath d='M2 33h46m-40 6h34m-28 6h22' stroke='%2314212b' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./daily.css?v=3">
+<script defer src="./daily.js?v=3"></script>
 </head>
 <body>
-<a href="#main" class="skip">기사로 이동</a>
+<a href="#main" id="skip-link" class="skip">기사로 이동</a>
 <header>
 <div class="top frame">
+ <div class="tools directory">
+ <a href="#contents" data-tab="contents" class="contents-link" aria-label="전체 목차" title="전체 목차">
+ <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M2 5h20M2 12h20M2 19h20"/></svg>
+ <span>전체 목차</span></a>
+ <a href="#search" class="icon" data-tab="search" aria-label="기사와 인물 검색" title="기사와 인물 검색"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></a>
+ </div>
  <a href="./" class="logo" aria-label="재성 Daily Share Journal 최신판">
  <svg viewBox="0 0 68 60" aria-hidden="true"><path d="M8 36a26 26 0 1 1 52 0" fill="#e46132"/><g stroke="currentColor" stroke-width="3.7"><path d="M2 39h64M8 46h52M17 53h34"/></g></svg>
  <span class="mastword"><span>재성 Daily</span><small class="edition">Share Journal</small></span></a>
- <div class="tools">
- <a href="#search" class="icon" aria-label="검색" title="기사와 인물 검색"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></a>
+ <div class="tools right-tools">
  <button class="icon" id="font" title="글자 크기 조절" aria-label="글자 크게" aria-pressed="false">가<span>+</span></button>
- <button id="share" class="copylink" type="button" title="현재 페이지 링크 복사"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" aria-hidden="true"><path d="m14 10-4 4M9.5 6.5l2-2a5.65 5.65 0 0 1 8 8l-2 2m-3 3-2 2a5.65 5.65 0 0 1-8-8l2-2"/></svg><span>링크 복사</span></button>
+ <button id="share" aria-label="현재 페이지 링크 복사" class="copylink" type="button" title="현재 페이지 링크 복사"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" aria-hidden="true"><path d="m14 10-4 4M9.5 6.5l2-2a5.65 5.65 0 0 1 8 8l-2 2m-3 3-2 2a5.65 5.65 0 0 1-8-8l2-2"/></svg><span>링크 복사</span></button>
  </div>
 </div>
-<div class="navline"><nav class="frame" aria-label="주요 메뉴">
-<a href="#today" data-tab="today">한눈에</a>
-<a href="#politics" data-tab="politics">정치 쟁점</a>
-<a href="#news" data-tab="news">분야별</a>
-<a href="#archive" data-tab="archive">보관함</a>
-<a href="#saved" data-tab="saved">저장한 기사</a>
-</nav></div>
-</header>
+<div class="navline frame"><nav id="sections" aria-label="신문 분야"><a href="#today">1면</a><a href="#contents">전체 목차</a></nav></div>
+ </header>
 <main id="main" class="frame" tabindex="-1"><p class="loading">오늘의 신문을 펼치는 중입니다.</p></main>
 <noscript>브리핑을 읽으려면 자바스크립트를 켜 주세요.</noscript>
 <footer class="frame"><span>재성 Daily　·　Share Journal</span><a href="./">최신판 보기</a></footer>
