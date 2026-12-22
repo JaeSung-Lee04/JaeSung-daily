@@ -33,9 +33,76 @@ function art(bank){
  ${bank?`<path d="M109 99 264 35 421 99v9H109Z" fill="#142f31"/><path fill="#fdf7dc" d="M120 98 264 43l145 55H120Z"/><path d="m147 93 117-43 118 43" fill="url(#s)"/><circle cx="264" cy="76" r="12" fill="#1c4d48"/><path d="M264 68v9l6 3" stroke="#f9efdc" stroke-width="2" fill="none"/><rect x="132" y="108" width="264" height="80" fill="#1d403f"/>${pillar}<path fill="#f8efd9" d="M126 185h278v6H126zm-9 8h296v6H117zm-12 8h319v7H105z"/>`:''}
  <path d="M0 207h510v8H0z" fill="#102e32"/><path d="M68 41q8-5 17 5 5-11 15-8m-1-14q6-3 12 4 4-8 11-6" stroke="#183e3d" stroke-width="2" fill="none"/></svg>`
 }
+
+// Editorial text is always plain text. Topic buttons are only inserted outside links.
+function vocab(a){
+ const rows=Array.isArray(a.terms)?a.terms:[];
+ const seen=new Set();
+ return rows.filter(item=>{
+  if(!Array.isArray(item)||item.length!==2||typeof item[0]!=='string'||typeof item[1]!=='string')return false;
+  const [name,desc]=item;
+  if(!name.trim()||!desc.trim()||name.length>40||desc.length>220||seen.has(name))return false;
+  seen.add(name);return true
+ }).slice(0,10);
+}
+function words(value,terms){
+ const source=String(value??'');
+ if(!terms.length)return h(source);
+ let pos=0,out='';
+ while(pos<source.length){
+  let next=-1,idx=-1,match='';
+  for(let j=0;j<terms.length;j++){
+   const label=terms[j][0];
+   const at=source.indexOf(label,pos);
+   if(at!==-1&&(next===-1||at<next||(at===next&&label.length>match.length))){idx=j;next=at;match=label}
+  }
+  if(next<0)return out+h(source.slice(pos));
+  out+=h(source.slice(pos,next))+`<button type="button" class="term" data-term="${idx}" aria-haspopup="dialog" aria-controls="term-sheet" aria-label="${h(match)} 뜻 보기">${h(match)}</button>`;
+  pos=next+match.length;
+ }
+ return out;
+}
+function keyline(a,terms=[]){
+ const simple=typeof a.easy==='string'&&a.easy.trim()?a.easy:a.summary;
+ const focus=typeof a.focus==='string'?a.focus.trim():'';
+ const i=focus&&focus.length<=90?simple.indexOf(focus):-1;
+ if(i<0)return words(simple,terms);
+ return words(simple.slice(0,i),terms)+'<mark class="keypoint">'+words(focus,terms)+'</mark>'+words(simple.slice(i+focus.length),terms);
+}
+function readingAid(a,terms){
+ const hasEasy=typeof a.easy==='string'&&a.easy.trim()&&a.easy.trim()!==a.summary;
+ if(!hasEasy&&!terms.length)return '';
+ const intro=hasEasy?`<div class="easy-text"><span class="easy-title">쉽게 말하면</span><p>${keyline(a,terms)}</p></div>`:'';
+ const guide=terms.length?`<details class="lexicon"><summary><span>용어 풀이 <b>${terms.length}</b></span><span class="term-tip">점선 밑줄을 눌러도 뜻이 보여요</span></summary><dl>${terms.map(([w,d])=>`<div><dt>${h(w)}</dt><dd>${h(d)}</dd></div>`).join('')}</dl></details>
+ <dialog id="term-sheet" aria-labelledby="term-name" aria-describedby="term-meaning"><div class="term-top"><span>용어 풀이</span><button type="button" aria-label="용어 풀이 닫기" id="close-term" autofocus>닫기 <span aria-hidden="true">×</span></button></div><h2 id="term-name"></h2><p id="term-meaning"></p></dialog>`:'';
+ return `<aside class="explain" aria-label="읽기 도움말">${intro}${guide}</aside>`;
+}
+function bindTerms(a){
+ const terms=vocab(a),box=$('#term-sheet');
+ if(!terms.length||!box)return;
+ const close=()=>{if(box.open)box.close()};
+ const dismiss=$('#close-term');if(dismiss)dismiss.onclick=close;
+ box.onclick=e=>{
+  if(e.target!==box)return;
+  const r=box.getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close();
+ };
+ $$('button[data-term]').forEach(b=>b.onclick=()=>{
+  const pair=terms[Number(b.dataset.term)];
+  if(!pair)return;
+  if(typeof box.showModal!=='function'){
+   const lex=$('.lexicon');lex.open=true;lex.querySelectorAll('dt')[Number(b.dataset.term)]?.scrollIntoView({block:'center'});return
+  }
+  $('#term-name').textContent=pair[0];
+  $('#term-meaning').textContent=pair[1];
+  if(!box.open)box.showModal();
+ });
+}
+
+
 function card(i,lead=false){
  const a=data.items[i];
- return `<a class="story${lead?' lead':''}" href="#read/${i}">${lead?art(a.topic.includes('한국은행')):''}<div class="by">${tag(a)}${a.politics?'<span>정치 쟁점</span>':''}${stars[itemKey(i)]?'<span class="marked">저장함</span>':''}</div><h3>${h(a.title)}</h3><p>${h(a.summary)}</p></a>`;
+ return `<a class="story${lead?' lead':''}" href="#read/${i}">${lead?art(a.topic.includes('한국은행')):''}<div class="by">${tag(a)}${a.politics?'<span>정치 쟁점</span>':''}${stars[itemKey(i)]?'<span class="marked">저장함</span>':''}</div><h3>${h(a.title)}</h3><p>${keyline(a)}</p></a>`;
 }
 function home(){
  const n=data.items.length,top=Math.min(6,n),politics=data.items.filter(x=>x.politics).length;
@@ -53,15 +120,16 @@ function listing(politics){
 function starLabel(i){return stars[itemKey(i)]?'저장 취소':'기사 저장'}
 function reader(i){
  const a=data.items[i];if(!a)return '<p class="empty">기사 순서가 바뀌었습니다. <a href="./">첫 면 보기</a></p>';
- const views=a.views||[];
- const block=(s,first=false)=>`<details class="section" ${first?'open':''}><summary>${h(s.title)}</summary><div class="copy">${h(s.body)}</div>${src(s.sources)}</details>`;
- const actual=views.length?`<section class="debate"><div class="rail"><h2>주장과 근거 비교</h2><label class="hide"><input id="hide" type="checkbox" ${get('masked',false)?'checked':''}>발언자 가리기</label></div><div class="views">${views.map(v=>`<div class="view"><h3>${h(v.title)}</h3><p>${h(v.body)}</p><p class="counter"><b>따져볼 점</b> ${h(v.counter)}</p><div class="identity"><b>${h(v.who)}</b>${src(v.sources)}</div></div>`).join('')}</div></section>`:'';
- return `<article class="reading"><div class="controls"><button id="back" class="under">목록으로</button><button id="star" class="chip" aria-pressed="${!!stars[itemKey(i)]}">${starLabel(i)}</button></div><div class="by">${tag(a)}<span>${h(data.date)}${data.id.endsWith('sample')?' · 시범판':''}</span></div><h1>${h(a.title)}</h1><p class="deck">${h(a.summary)}</p>${src(a.sources)}<div class="expands">${(a.sections||[]).slice(0,1).map(s=>block(s,true)).join('')}</div>${actual}<div class="expands">${(a.sections||[]).slice(1).map(s=>block(s)).join('')}</div>
- <aside class="follow"><strong>다음 확인점</strong><p>${h(a.next)}</p></aside><h3 class="smalltitle">관련 기사 이어 보기</h3><div class="filters wrap">${[a.topic,...(a.people||[])].map(n=>`<a class="chip" href="#search/${enc(n)}">${h(n)}</a>`).join('')}</div>${a.question?`<aside class="reflect"><b>생각해 볼 질문</b><p>${h(a.question)}</p></aside>`:""}<div class="bottomnav"><a href="#today">첫 면 보기</a>${i+1<data.items.length?`<a href="#read/${i+1}">다음 기사</a>`:''}</div></article>`;
+ const views=a.views||[],terms=vocab(a),annotate=s=>words(s,terms);
+ const block=(s,first=false)=>`<details class="section" ${first?'open':''}><summary>${h(s.title)}</summary><div class="copy">${annotate(s.body)}</div>${src(s.sources)}</details>`;
+ const actual=views.length?`<section class="debate"><div class="rail"><h2>주장과 근거 비교</h2><label class="hide"><input id="hide" type="checkbox" ${get('masked',false)?'checked':''}>발언자 가리기</label></div><div class="views">${views.map(v=>`<div class="view"><h3>${annotate(v.title)}</h3><p>${annotate(v.body)}</p><p class="counter"><b>따져볼 점</b> ${annotate(v.counter)}</p><div class="identity"><b>${h(v.who)}</b>${src(v.sources)}</div></div>`).join('')}</div></section>`:'';
+ return `<article class="reading"><div class="controls"><button id="back" class="under">목록으로</button><button id="star" class="chip" aria-pressed="${!!stars[itemKey(i)]}">${starLabel(i)}</button></div><div class="by">${tag(a)}<span>${h(data.date)}${data.id.endsWith('sample')?' · 시범판':''}</span></div><h1>${annotate(a.title)}</h1>${readingAid(a,terms)}<p class="deck">${annotate(a.summary)}</p>${src(a.sources)}<div class="expands">${(a.sections||[]).slice(0,1).map(s=>block(s,true)).join('')}</div>${actual}<div class="expands">${(a.sections||[]).slice(1).map(s=>block(s)).join('')}</div>
+ <aside class="follow"><strong>다음 확인점</strong><p>${annotate(a.next)}</p></aside><h3 class="smalltitle">관련 기사 이어 보기</h3><div class="filters wrap">${[a.topic,...(a.people||[])].map(n=>`<a class="chip" href="#search/${enc(n)}">${h(n)}</a>`).join('')}</div>${a.question?`<aside class="reflect"><b>생각해 볼 질문</b><p>${annotate(a.question)}</p></aside>`:""}<div class="bottomnav"><a href="#today">첫 면 보기</a>${i+1<data.items.length?`<a href="#read/${i+1}">다음 기사</a>`:''}</div></article>`;
 }
 function record(i){return {i,id:data.id,date:data.date,title:data.items[i].title,topic:data.items[i].topic,stamp:Date.now()}}
 function bindArticle(i){
  if(!data.items[i])return;
+ bindTerms(data.items[i]);
  const k=itemKey(i);
  $('#back').onclick=()=>{if(history.state?.inside)history.back();else location.hash='today'};
  $('#star').onclick=()=>{if(stars[k])delete stars[k];else stars[k]=record(i);if(!put('stars',stars))alertUser('새로고침하면 이 변경 사항이 사라집니다. 브라우저의 저장 권한을 확인해 주세요.');$('#star').textContent=starLabel(i);$('#star').setAttribute('aria-pressed',!!stars[k])};
@@ -80,7 +148,7 @@ function safeRef(link){
  } catch{return false}
 }
 async function fetchJSON(path){
- const r=await fetch('./'+path+'?v='+Math.floor(Date.now()/300000),{credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer'});
+ const r=await fetch('./'+path+'?v=2-'+Math.floor(Date.now()/300000),{credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer'});
  if(!r.ok)throw Error(r.status===404&&path==='editions.json'?'missing-index':'fetch');
  return r.json();
 }
@@ -119,7 +187,7 @@ function archive(keyword='',saved=false){
 }
 const norm=s=>String(s).normalize('NFC').toLowerCase().replace(/\s+/g,'');
 function matches(a,t){
- const words=[a.category,a.topic,...(a.people||[]),a.title,a.summary,a.next,a.question,...[...(a.sections||[]),...(a.views||[])].flatMap(b=>[b.title,b.who,b.body,b.counter])];
+ const words=[a.easy,...vocab(a).flat(),a.category,a.topic,...(a.people||[]),a.title,a.summary,a.next,a.question,...[...(a.sections||[]),...(a.views||[])].flatMap(b=>[b.title,b.who,b.body,b.counter])];
  return words.some(s=>s&&norm(s).includes(t));
 }
 function group(r,term){

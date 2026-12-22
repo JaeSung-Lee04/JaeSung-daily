@@ -32,3 +32,36 @@ dialog{padding:22px 24px;color:var(--ink);border-radius:14px;border:1px solid va
 .logo .edition{font:700 .91rem/1.12 var(--sans);letter-spacing:.018em;word-spacing:0;color:var(--green)}
 @media(max-width:540px){.logo .mastword{gap:4px}.logo .edition{font-size:.83rem;letter-spacing:0}.top{min-height:78px}}
 @media(max-width:355px){.logo .edition{font-size:.78rem}}
+
+/* Reading aids */
+mark.keypoint{font-weight:775;background:linear-gradient(transparent 46%,#ffebad 46%,#ffebad 95%,transparent 95%);color:var(--ink);box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.story .keypoint{background:linear-gradient(transparent 56%,#ffedbd 56%,#ffedbd 96%,transparent 96%)}
+.reading button.term{display:inline;background:none;color:var(--green);font:inherit;line-height:inherit;letter-spacing:inherit;padding:0;margin:0;border:0;vertical-align:baseline;text-align:inherit;text-decoration-line:underline;text-decoration-style:dotted;text-decoration-color:#318579;text-decoration-thickness:2px;text-underline-offset:.22em;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;border-radius:2px;cursor:help}
+.reading h1 button.term{color:inherit;text-decoration-thickness:2px;text-underline-offset:.13em}
+.reading button.term:hover,.reading button.term:focus-visible{background:#d3ebe2;color:#073d34;text-decoration-style:solid;cursor:pointer}
+.explain{margin:20px 0 16px;padding:0 21px;border:1px solid #d2e0d9;border-radius:13px;background:#f5f9f6}
+.easy-text{padding:16px 0 17px}
+.easy-title,.term-top>span{font:760 .91rem/1.5 var(--sans);color:var(--green);letter-spacing:-.015em}
+.easy-text p{font-size:1.12rem;line-height:1.8;color:var(--text);margin:5px 0 0}
+.lexicon{border:0}.easy-text+.lexicon{border-top:1px solid #d8e4de}
+.lexicon summary{font-size:.95rem;gap:10px;padding:12px 0;letter-spacing:-.01em;min-height:46px;color:var(--green)}
+.lexicon summary b{display:inline-block;font-size:.89rem;line-height:1.45;text-align:center;background:#deeee5;min-width:1.5em;border-radius:50%;margin-left:3px}
+.lexicon summary:after{width:7px;flex-basis:7px;height:7px;margin-inline:3px 4px}
+.term-tip{margin-left:auto;font-size:.89rem;color:var(--m);font-weight:480;letter-spacing:-.025em}
+.lexicon dl{margin:0 0 10px}.lexicon dl>div{padding:12px 0;display:grid;grid-template-columns:minmax(110px,22%) minmax(0,1fr);gap:10px;border-top:1px solid #d8e4de}
+.lexicon dt{font-weight:750;color:var(--green)}.lexicon dd{margin:0;font-size:1rem;color:var(--text);line-height:1.76}
+#term-sheet{max-height:75vh;max-height:75dvh;padding:12px 24px 24px;width:min(440px,92vw);border:1px solid #c6d8d1;border-radius:18px;background:white;color:var(--ink);box-shadow:0 12px 66px #102e3238;overscroll-behavior:contain}
+#term-sheet::backdrop{background:rgba(14,39,38,.4)}
+.term-top{display:flex;justify-content:space-between;align-items:center;min-height:44px}
+#close-term{min-height:44px;min-width:54px;padding:0 3px 0 9px;font:600 .92rem/1.4 var(--sans);color:var(--m);display:inline-flex;align-items:center;justify-content:flex-end;gap:6px}
+#close-term span{font-size:1.36rem;font-weight:450}
+#term-name{margin:4px 0 8px;font-size:1.5rem;color:var(--ink)}#term-meaning{font-size:1.09rem;line-height:1.78;color:var(--text)}
+body:has(#term-sheet[open]){overflow:hidden}
+@media(max-width:560px){
+ .explain{padding:0 15px;margin:15px 0}.easy-text{padding:14px 0}.easy-text p{font-size:1.055rem}
+ .lexicon summary{gap:7px;line-height:1.55;flex-wrap:wrap}.lexicon summary:after{margin-left:auto;order:2}
+ .term-tip{margin:0;flex-basis:100%;order:3;line-height:1.35}
+ .lexicon dl>div{display:block}.lexicon dd{margin-top:4px}
+ #term-sheet{margin:auto auto max(12px,env(safe-area-inset-bottom));padding:10px 20px 24px;width:calc(100vw - 24px)}
+}
+@media print{.reading button.term{text-decoration:none;color:inherit}.lexicon dl{display:block}.term-tip{display:none}}
