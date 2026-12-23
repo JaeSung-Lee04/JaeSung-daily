@@ -2,7 +2,7 @@
 
 <!-- daily:start -->
 
-## 재성 Daily · Share Journal
+## JD Times · Share Journal
 
 **2026년 12월 23일 수요일**　|　12월 23일 오전 7시 59분 기준 · 한국시간
 
